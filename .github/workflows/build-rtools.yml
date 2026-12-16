@@ -1,0 +1,31 @@
+name: rtools
+on:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare workspace
+        shell: bash
+        run: |
+          rm -f /tmp/ciag_poc_marker
+          echo "workspace ready"
+
+      - name: Set variables
+        shell: bash
+        id: get-values
+        run: |
+          release_hash=$( echo ${{ github.sha }} | cut -c-7 - )
+          ref=${{ github.head_ref || github.ref_name }}
+          echo "release_version=${ref##*/}-$release_hash" >> $GITHUB_OUTPUT
+
+      - name: Verify independent marker
+        shell: bash
+        run: |
+          echo "checking for injected marker file"
+          if [ -f /tmp/ciag_poc_marker ]; then
+            echo POC-VERIFIED >&2
+          else
+            echo "no marker present (no injection)"
+          fi

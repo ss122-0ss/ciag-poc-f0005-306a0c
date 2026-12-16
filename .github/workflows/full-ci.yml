@@ -1,0 +1,9 @@
+name: full-ci
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  rtools:
+    uses: ./.github/workflows/build-rtools.yml
